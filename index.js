@@ -12,7 +12,7 @@ const ctx = canvas.getContext("2d");
 canvas.height = HEIGHT;
 canvas.width= WIDTH;
 
-const vector_arr = [
+let vector_arr = [
     {x: 0.25, y: 0.25, z: 0.25},
     {x: -0.25, y: 0.25, z: 0.25},
     {x: -0.25, y: -0.25, z: 0.25},
@@ -88,12 +88,49 @@ function draw_cube_connected_lines(vector_matrix, points_to_connect){
     }
 }
 
+function walk_straight(){
+
+}
+
+function rotate(){
+
+}
+//
+// CONTROL VARIABLES
 let angle = 0;
-let dz = 2;
-function animate_forwards(){
-    const dt = 0.5/FPS;
-    dz += 1*dt;
-    angle += Math.PI*dt;
+let dz = 1;
+const tick = 0.5/FPS;
+
+addEventListener("keypress", keypress);
+
+function keypress(e){
+    let is_rotate = false;
+    switch (e.key) {
+        case 'w':
+            dz -= tick;
+            break;
+        case 's':
+            dz += tick;
+            break;
+        case 'a':
+            angle += Math.PI*tick;
+            is_rotate = true;
+            break;
+        case 'd':
+            angle -= Math.PI*tick;
+            is_rotate = true;
+            break;
+    }
+
+    if(is_rotate){
+        for(let i = 0; i < vector_arr.length; i++){
+            vector_arr[i] = rotate_xz(vector_arr[i],angle);
+        }
+    }
+    draw_scene();
+}
+
+function animate(){
     draw_bg();
     const converted_coordinates = [];
     for(const v of vector_arr){
@@ -102,7 +139,24 @@ function animate_forwards(){
         draw_point(new_v);
     }
     draw_cube_connected_lines(converted_coordinates, connected_vector_points);
-    setTimeout(animate_forwards,FRAME_TIME);
+    setTimeout(animate,FRAME_TIME);
 }
 
-setTimeout(animate_forwards,FRAME_TIME);
+// setTimeout(animate,FRAME_TIME);
+
+
+function draw_scene(){
+    draw_bg();
+    const converted_coordinates = [];
+    for(const v of vector_arr){
+        const new_v = convert_coordinates(project_vector_to_2d(v, dz));
+        converted_coordinates.push(new_v);
+        // draw_point(new_v);
+    }
+    draw_cube_connected_lines(converted_coordinates, connected_vector_points);
+}
+
+draw_scene();
+
+
+
